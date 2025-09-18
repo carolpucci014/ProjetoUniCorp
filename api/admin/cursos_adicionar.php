@@ -1,38 +1,40 @@
 <?php
 
-session_start();
-header('Content-Type: application/json');
-include '../../db/conexao.php';
+    session_start();
+    header('Content-Type: application/json');
+    include '../../db/conexao.php';
 
-//cria sessão de login do curso
-if (!isset($_SESSION['usuario_id']) || $_SESSION['usuario_papel'] !== 'admin') {
-    echo json_encode([]);
-    exit;
-}
+    if(!isset($_SESSION['usuario_id']) || $_SESSION['usuario_papel']!== 'admin'){
+        echo json_encode([]);
+        exit;
+    }
 
-$nome = $_POST['nome'] ?? '';
-$descricao = $_POST['descricao']?? '';
+    $nome = $_POST['nome'] ?? '';
+    $descricao = $_POST['descricao'] ?? '';
+    $status = $_POST['status'] ?? '';
 
-if(!$nome || !$descricao) {
-    echo json_encode([
-        'status' => 'erro',
-        'mensagem' => 'Preencha os campos!'
-    ]);
-}
+    if(!$nome || !$descricao){
+        echo json_encode([
+            'status' => 'erro',
+            'mensagem' => 'Preencha todos os campos!'
+        ]);
+        exit;
+    }
 
+    $sql = "INSERT INTO cursos (nome, descricao, status) VALUES ('$nome', '$descricao', '$status')";
 
-$sql = "INSERT INTO cursos (nome, descricao, status) values ('$nome', '$descricao', '$status')";
+    if (mysqli_query($conn, $sql)) {
+        echo json_encode([
+            'status' => 'sucesso',
+            'mensagem' => 'Curso cadastrado com sucesso!'
+        ]);
+    }
 
-if( mysqli_query($conn, $sql)) {
-    echo json_encode([
-        'status' => 'sucesso',
-        'mensagem' => 'Curso cadastrado com sucesso!'
-    ]);
-} else {
-    echo json_encode([
-        'status' => 'erro',
-        'mensagem' => 'Erro ao cadastrar o curso!'
-    ]);
-}
+    else {
+        echo json_encode([
+            'status' => 'erro',
+            'mensagem' => 'Erro ao adicionar usuário.'
+        ]);
+    }
 
-?>
+    ?>
